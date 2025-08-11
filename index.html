@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRM Software with ZKTeco Integration</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .device-status-online {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .device-status-offline {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .device-status-connecting {
+            background-color: #fffbeb;
+            color: #b45309;
+        }
+        .zktec-color {
+            background-color: #1e40af;
+        }
+        .zktec-color-light {
+            background-color: #3b82f6;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            background-color: #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-button.active {
+            background-color: #fff;
+            font-weight: 600;
+            color: #1e40af;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="flex flex-col md:flex-row min-h-screen w-full">
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg p-4 flex flex-col">
+            <div class="text-3xl font-bold mb-8 text-center">HRM Pro</div>
+            <nav class="flex-grow">
+                <ul class="space-y-3">
+                    <li>
+                        <a href="#dashboard" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#employees" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-users mr-3"></i> Employees
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#attendance" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-clock mr-3"></i> Attendance
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#leave" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-calendar-alt mr-3"></i> Leave
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#devices" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-fingerprint mr-3"></i> Biometric Devices
+                        </a>
+                    </li>
+                    <li class="mt-auto">
+                        <a href="#settings" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-cog mr-3"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <!-- Device Connection Status -->
+            <div class="mt-4 p-3 bg-blue-800 rounded-lg">
+                <div class="flex items-center">
+                    <div id="device-status-icon" class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                    <span id="device-status-text" class="text-sm">Device: Disconnected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow p-6 md:p-8 bg-gray-100 overflow-auto">
+            <!-- Header -->
+            <header class="bg-white rounded-lg shadow-md p-6 mb-8 flex flex-col sm:flex-row justify-between items-center">
+                <h1 id="page-title" class="text-4xl font-extrabold text-gray-800 mb-4 sm:mb-0">Dashboard</h1>
+                <div class="flex items-center">
+                    <div class="text-right text-gray-600 mr-6">
+                        <div id="current-date-ad" class="text-lg font-semibold">Sunday, July 13, 2025</div>
+                        <div id="current-date-bs" class="text-md">Ashadh 29, 2082 BS</div>
+                    </div>
+                    <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg flex items-center">
+                        <i class="fas fa-fingerprint mr-2"></i>
+                        <span>ZKTeco Integration Active</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <section id="dashboard-content" class="content-section active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dashboard Cards -->
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-users text-5xl text-blue-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Total Employees</h3>
+                        <p id="total-employees-card" class="text-4xl font-bold text-gray-900">42</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-calendar-check text-5xl text-green-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">On Leave Today</h3>
+                        <p id="on-leave-today-card" class="text-4xl font-bold text-gray-900">3</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-user-clock text-5xl text-yellow-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Pending Leave Requests</h3>
+                        <p id="pending-leave-card" class="text-4xl font-bold text-gray-900">5</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-fingerprint text-5xl text-indigo-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Today's Attendance</h3>
+                        <p id="todays-attendance-card" class="text-4xl font-bold text-gray-900">28</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-bell text-5xl text-red-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Upcoming Birthdays</h3>
+                        <ul id="upcoming-birthdays-list" class="text-gray-600 text-left space-y-1">
+                            <li>John Doe (July 15)</li>
+                            <li>Jane Smith (July 18)</li>
+                            <li>Robert Johnson (July 20)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <i class="fas fa-exclamation-triangle text-5xl text-orange-500 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Attendance Alerts</h3>
+                        <p id="attendance-alerts-card" class="text-4xl font-bold text-gray-900">2</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employees Section -->
+            <section id="employees-content" class="content-section hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Employee Database</h2>
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button id="add-employee-btn" class="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200">
+                            <i class="fas fa-plus mr-2"></i> Add New Employee
+                        </button>
+                        <button id="sync-devices-btn" class="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition-colors duration-200">
+                            <i class="fas fa-sync mr-2"></i> Sync with Devices
+                        </button>
+                    </div>
+
+                    <!-- Employee List Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Designation</th>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Biometric ID</th>
+                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-list" class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-3 px-4 text-sm text-gray-800">EMP-001</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">John Doe</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Engineering</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Software Engineer</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">1001</td>
+                                    <td class="py-3 px-4 text-sm">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-900">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 text-sm text-gray-800">EMP-002</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Jane Smith</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">HR</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">HR Manager</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">1002</td>
+                                    <td class="py-3 px-4 text-sm">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-900">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 text-sm text-gray-800">EMP-003</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Robert Johnson</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Finance</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">Accountant</td>
+                                    <td class="py-3 px-4 text-sm text-gray-800">1003</td>
+                                    <td class="py-3 px-4 text-sm">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-900">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Section with Tabs -->
+            <section id="attendance-content" class="content-section hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Attendance Management</h2>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="flex border-b mb-6">
+                        <button class="tab-button active" data-tab="manual">Manual Entry</button>
+                        <button class="tab-button" data-tab="device">Device Logs</button>
+                        <button class="tab-button" data-tab="reports">Reports</button>
+                    </div>
+                    
+                    <!-- Manual Entry Tab -->
+                    <div id="manual-tab" class="tab-content active">
+                        <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                            <div class="flex-grow">
+                                <label for="attendance-employee-select" class="block text-sm font-medium text-gray-700 mb-1">Select Employee:</label>
+                                <select id="attendance-employee-select" class="block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">-- Select Employee --</option>
+                                    <option value="1">John Doe (EMP-001)</option>
+                                    <option value="2">Jane Smith (EMP-002)</option>
+                                    <option value="3">Robert Johnson (EMP-003)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <button id="punch-in-btn" class="bg-green-600 text-white px-5 py-2 rounded-md hover:bg-green-700 transition-colors duration-200 flex-shrink-0">
+                                    <i class="fas fa-sign-in-alt mr-2"></i> Punch In
+                                </button>
+                                <button id="punch-out-btn" class="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 flex-shrink-0">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Punch Out
+                                </button>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Attendance Log</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date (AD)</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date (BS)</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Punch In</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Punch Out</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-log" class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm text-gray-800">John Doe</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">2025-07-12</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Ashadh 28, 2082</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">08:45:23</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">17:30:15</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Jane Smith</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">2025-07-12</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Ashadh 28, 2082</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">09:02:11</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">17:45:32</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Device Logs Tab -->
+                    <div id="device-tab" class="tab-content">
+                        <div class="flex items-center mb-6 p-4 bg-indigo-50 rounded-lg">
+                            <i class="fas fa-info-circle text-indigo-600 mr-3"></i>
+                            <p class="text-indigo-700">Real-time attendance data from connected ZKTeco devices</p>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold text-gray-800">Device Attendance Logs</h3>
+                            <button id="refresh-device-logs" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                                <i class="fas fa-sync mr-2"></i> Refresh
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Device</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date/Time</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Verification</th>
+                                        <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="device-attendance-log" class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Reception ZK-T10</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">John Doe (1001)</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">2025-07-13 08:42:15</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Fingerprint</td>
+                                        <td class="py-3 px-4 text-sm"><span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Punched In</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Main Entrance ZK-T20</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Jane Smith (1002)</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">2025-07-13 08:58:32</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Face Recognition</td>
+                                        <td class="py-3 px-4 text-sm"><span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Punched In</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Reception ZK-T10</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Robert Johnson (1003)</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">2025-07-13 09:05:47</td>
+                                        <td class="py-3 px-4 text-sm text-gray-800">Card</td>
+                                        <td class="py-3 px-4 text-sm"><span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Punched In</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Biometric Devices Section -->
+            <section id="devices-content" class="content-section hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Biometric Device Management</h2>
+                    
+                    <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="text-blue-700">
+                            <i class="fas fa-info-circle mr-2"></i> Manage your ZKTeco biometric devices. Connect, configure, and monitor device status in real-time.
+                        </p>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button id="add-device-btn" class="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition-colors duration-200">
+                            <i class="fas fa-plus mr-2"></i> Add New Device
+                        </button>
+                        <button id="connect-devices-btn" class="bg-green-600 text-white px-5 py-2 rounded-md hover:bg-green-700 transition-colors duration-200">
+                            <i class="fas fa-plug mr-2"></i> Connect Devices
+                        </button>
+                        <button id="disconnect-devices-btn" class="bg-gray-600 text-white px-5 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                            <i class="fas fa-plug mr-2"></i> Disconnect All
+                        </button>
+                    </div>
+                    
+                    <!-- Device Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Device Card 1 -->
+                        <div class="bg-white border rounded-lg shadow-sm overflow-hidden">
+                            <div class="zktec-color-light p-4 flex justify-between items-center">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">Reception ZK-T10</h3>
+                                    <p class="text-indigo-100">Model: ZKTeco T10</p>
+                                </div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">IP Address:</span>
+                                    <span class="font-medium">192.168.1.101</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Port:</span>
+                                    <span class="font-medium">4370</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Online</span>
+                                </div>
+                                <div class="flex justify-between mb-4">
+                                    <span class="text-gray-600">Last Sync:</span>
+                                    <span class="font-medium">Today, 08:45 AM</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                                        <i class="fas fa-sync mr-2"></i> Sync
+                                    </button>
+                                    <button class="flex-1 bg-gray-600 text-white py-2 rounded-md hover:bg-gray-700">
+                                        <i class="fas fa-cog mr-2"></i> Config
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Device Card 2 -->
+                        <div class="bg-white border rounded-lg shadow-sm overflow-hidden">
+                            <div class="zktec-color-light p-4 flex justify-between items-center">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">Main Entrance ZK-T20</h3>
+                                    <p class="text-indigo-100">Model: ZKTeco T20</p>
+                                </div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">IP Address:</span>
+                                    <span class="font-medium">192.168.1.102</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Port:</span>
+                                    <span class="font-medium">4370</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Online</span>
+                                </div>
+                                <div class="flex justify-between mb-4">
+                                    <span class="text-gray-600">Last Sync:</span>
+                                    <span class="font-medium">Today, 08:30 AM</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                                        <i class="fas fa-sync mr-2"></i> Sync
+                                    </button>
+                                    <button class="flex-1 bg-gray-600 text-white py-2 rounded-md hover:bg-gray-700">
+                                        <i class="fas fa-cog mr-2"></i> Config
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Device Card 3 -->
+                        <div class="bg-white border rounded-lg shadow-sm overflow-hidden">
+                            <div class="zktec-color-light p-4 flex justify-between items-center">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">Warehouse ZK-T5</h3>
+                                    <p class="text-indigo-100">Model: ZKTeco T5</p>
+                                </div>
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">IP Address:</span>
+                                    <span class="font-medium">192.168.1.103</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Port:</span>
+                                    <span class="font-medium">4370</span>
+                                </div>
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span class="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800">Offline</span>
+                                </div>
+                                <div class="flex justify-between mb-4">
+                                    <span class="text-gray-600">Last Sync:</span>
+                                    <span class="font-medium">Yesterday, 05:30 PM</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                                        <i class="fas fa-sync mr-2"></i> Sync
+                                    </button>
+                                    <button class="flex-1 bg-gray-600 text-white py-2 rounded-md hover:bg-gray-700">
+                                        <i class="fas fa-cog mr-2"></i> Config
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Device Logs -->
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Device Connection Logs</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg max-h-60 overflow-y-auto">
+                            <div class="text-sm text-gray-700">
+                                <p>[08:30:00] Connecting to Main Entrance ZK-T20 (192.168.1.102:4370)</p>
+                                <p class="text-green-600">[08:30:05] Successfully connected to Main Entrance ZK-T20</p>
+                                <p>[08:31:10] Connecting to Reception ZK-T10 (192.168.1.101:4370)</p>
+                                <p class="text-green-600">[08:31:12] Successfully connected to Reception ZK-T10</p>
+                                <p>[08:32:45] Connecting to Warehouse ZK-T5 (192.168.1.103:4370)</p>
+                                <p class="text-red-600">[08:33:15] Failed to connect to Warehouse ZK-T5: Connection timeout</p>
+                                <p>[08:45:22] Received 3 attendance records from Reception ZK-T10</p>
+                                <p>[08:46:10] Received 2 attendance records from Main Entrance ZK-T20</p>
+                                <p>[08:50:30] Synchronizing employee data with devices</p>
+                                <p class="text-green-600">[08:51:05] Employee data synchronized successfully</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-content" class="content-section hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">System Settings</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- ZKTeco Integration Settings -->
+                        <div class="border rounded-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="bg-indigo-100 p-2 rounded-lg mr-3">
+                                    <i class="fas fa-fingerprint text-indigo-600 text-xl"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-800">ZKTeco Integration</h3>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Connection Mode</label>
+                                    <div class="flex gap-4">
+                                        <label class="inline-flex items-center">
+                                            <input type="radio" class="form-radio text-indigo-600" name="connection-mode" checked>
+                                            <span class="ml-2">TCP/IP</span>
+                                        </label>
+                                        <label class="inline-flex items-center">
+                                            <input type="radio" class="form-radio text-indigo-600" name="connection-mode">
+                                            <span class="ml-2">USB</span>
+                                        </label>
+                                        <label class="inline-flex items-center">
+                                            <input type="radio" class="form-radio text-indigo-600" name="connection-mode">
+                                            <span class="ml-2">RS232/485</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Auto-connect on startup</label>
+                                    <label class="inline-flex items-center">
+                                        <input type="checkbox" class="form-checkbox text-indigo-600" checked>
+                                        <span class="ml-2">Enable automatic device connection</span>
+                                    </label>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Auto-sync interval</label>
+                                    <select class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option>Every 15 minutes</option>
+                                        <option selected>Every 30 minutes</option>
+                                        <option>Every 1 hour</option>
+                                        <option>Every 2 hours</option>
+                                        <option>Every 6 hours</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Device Communication Key</label>
+                                    <input type="password" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" value="zkteco123">
+                                </div>
+                                
+                                <button class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                                    Save Integration Settings
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Device Configuration -->
+                        <div class="border rounded-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                                    <i class="fas fa-microchip text-blue-600 text-xl"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-800">Device Configuration</h3>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Time Synchronization</label>
+                                    <label class="inline-flex items-center">
+                                        <input type="checkbox" class="form-checkbox text-indigo-600" checked>
+                                        <span class="ml-2">Sync device time with server</span>
+                                    </label>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Attendance Verification Mode</label>
+                                    <select class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option>Fingerprint Only</option>
+                                        <option>Face Recognition Only</option>
+                                        <option selected>Multi-mode (Fingerprint + Card)</option>
+                                        <option>Multi-mode (Fingerprint + Face)</option>
+                                        <option>All Modes</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Duplication Check Period (minutes)</label>
+                                    <input type="number" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" value="5">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Attendance Record Format</label>
+                                    <select class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option selected>Full Details (User, Time, Verification)</option>
+                                        <option>Basic (User, Time)</option>
+                                        <option>Compact (User ID, Timestamp)</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                                    Apply to All Devices
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Test Connection -->
+                    <div class="mt-8 border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Test Device Connection</h3>
+                        <div class="flex flex-col sm:flex-row gap-4 items-start">
+                            <div class="flex-grow">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Select Device</label>
+                                <select class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>Reception ZK-T10 (192.168.1.101)</option>
+                                    <option>Main Entrance ZK-T20 (192.168.1.102)</option>
+                                    <option>Warehouse ZK-T5 (192.168.1.103)</option>
+                                </select>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700">
+                                <i class="fas fa-bolt mr-2"></i> Test Connection
+                            </button>
+                        </div>
+                        <div id="test-result" class="mt-4 p-4 bg-gray-50 rounded-lg hidden">
+                            <p class="text-green-600"><i class="fas fa-check-circle mr-2"></i> Connection successful! Device responded in 120ms.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Message Box for Alerts/Confirmations -->
+            <div id="message-box" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-[100] hidden">
+                <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-sm transform transition-all">
+                    <h3 id="message-box-title" class="text-xl font-bold text-gray-800 mb-4">Device Connection</h3>
+                    <p id="message-box-content" class="text-gray-700 mb-6">Successfully connected to ZKTeco device at 192.168.1.101:4370</p>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="message-box-ok" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">OK</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                showSection(targetId);
+            });
+        });
+
+        // Tab Navigation
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                
+                // Remove active class from all buttons
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show selected tab content
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            });
+        });
+
+        // Device Status Simulation
+        function updateDeviceStatus() {
+            const statusIcon = document.getElementById('device-status-icon');
+            const statusText = document.getElementById('device-status-text');
+            
+            // Simulate device connection status changes
+            const statuses = [
+                {icon: 'bg-green-500', text: 'Device: Connected (2 devices)'},
+                {icon: 'bg-yellow-500', text: 'Device: Connecting...'},
+                {icon: 'bg-red-500', text: 'Device: Disconnected'}
+            ];
+            
+            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+            statusIcon.className = 'w-3 h-3 rounded-full mr-2 ' + randomStatus.icon;
+            statusText.textContent = randomStatus.text;
+        }
+
+        // Show message box
+        function showMessage(title, message) {
+            document.getElementById('message-box-title').textContent = title;
+            document.getElementById('message-box-content').textContent = message;
+            document.getElementById('message-box').classList.remove('hidden');
+        }
+
+        // Hide message box
+        document.getElementById('message-box-ok').addEventListener('click', function() {
+            document.getElementById('message-box').classList.add('hidden');
+        });
+
+        // Connect Devices Button
+        document.getElementById('connect-devices-btn').addEventListener('click', function() {
+            showMessage('Device Connection', 'Connecting to ZKTeco devices...');
+            
+            // Simulate connection process
+            setTimeout(() => {
+                showMessage('Success', 'Successfully connected to 2 ZKTeco devices!');
+                updateDeviceStatus();
+            }, 1500);
+        });
+
+        // Disconnect Devices Button
+        document.getElementById('disconnect-devices-btn').addEventListener('click', function() {
+            showMessage('Device Disconnected', 'All ZKTeco devices have been disconnected.');
+            updateDeviceStatus();
+        });
+
+        // Sync Devices Button
+        document.getElementById('sync-devices-btn').addEventListener('click', function() {
+            showMessage('Synchronization', 'Synchronizing employee data with ZKTeco devices...');
+            
+            // Simulate sync process
+            setTimeout(() => {
+                showMessage('Synchronization Complete', 'Employee data has been successfully synchronized with all devices.');
+            }, 2000);
+        });
+
+        // Function to show sections
+        function showSection(id) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(`${id}-content`).classList.remove('hidden');
+            
+            // Update page title
+            document.getElementById('page-title').textContent = 
+                id.charAt(0).toUpperCase() + id.slice(1).replace('-', ' ');
+            
+            // Update active link in sidebar
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('bg-blue-700');
+                if (link.getAttribute('href') === `#${id}`) {
+                    link.classList.add('bg-blue-700');
+                }
+            });
+        }
+
+        // Initialize device status
+        updateDeviceStatus();
+        
+        // Simulate receiving attendance data
+        setInterval(() => {
+            const deviceLog = document.getElementById('device-attendance-log');
+            if (deviceLog) {
+                const newLog = document.createElement('tr');
+                const employees = ['John Doe', 'Jane Smith', 'Robert Johnson'];
+                const devices = ['Reception ZK-T10', 'Main Entrance ZK-T20'];
+                const verification = ['Fingerprint', 'Face Recognition', 'Card'];
+                
+                const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
+                const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+                const randomVerification = verification[Math.floor(Math.random() * verification.length)];
+                
+                const now = new Date();
+                const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+                
+                newLog.innerHTML = `
+                    <td class="py-3 px-4 text-sm text-gray-800">${randomDevice}</td>
+                    <td class="py-3 px-4 text-sm text-gray-800">${randomEmployee}</td>
+                    <td class="py-3 px-4 text-sm text-gray-800">${now.toISOString().split('T')[0]} ${timeString}</td>
+                    <td class="py-3 px-4 text-sm text-gray-800">${randomVerification}</td>
+                    <td class="py-3 px-4 text-sm"><span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">Punched In</span></td>
+                `;
+                
+                deviceLog.prepend(newLog);
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
